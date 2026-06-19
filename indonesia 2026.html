@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15233e">
+<title>Indonesia · Java · Bali — Diario di viaggio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E7E2D6; --surface:#FCFBF7; --surface-2:#F4F0E6;
+  --ink:#15233e; --ink-soft:#34425e; --muted:#74705f;
+  --sea:#13807d; --sea-soft:#1aa39f;
+  --gold:#d2912b; --gold-soft:#e7b65a;
+  --clay:#b14528; --clay-soft:#f3e4dd;
+  --line:rgba(21,35,62,.12); --line-soft:rgba(21,35,62,.07);
+  --ok:#2f7d4f; --ok-soft:#e4f0e7;
+  --shadow:0 1px 2px rgba(21,35,62,.05), 0 8px 24px -12px rgba(21,35,62,.18);
+  --display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
+  --body:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  --mono:'Space Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --r:16px;
+}
+*{box-sizing:border-box}
+svg{width:1em;height:1em;flex:0 0 auto;vertical-align:-.15em}
+html,body{margin:0}
+body{
+  font-family:var(--body); color:var(--ink); background:var(--bg);
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.app{max-width:880px;margin:0 auto;min-height:100vh;position:relative;background:var(--bg)}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--sea);text-decoration:none}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--mono)}
+
+/* ---------- top bar ---------- */
+.bar{
+  position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;
+  padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 6px 20px -14px rgba(0,0,0,.6);
+}
+.bar .back{
+  width:38px;height:38px;flex:0 0 auto;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.06);border-radius:11px;color:#fff;display:none;
+  align-items:center;justify-content:center;padding:0;transition:background .15s;
+}
+.bar .back:hover{background:rgba(255,255,255,.16)}
+.bar.detail .back{display:flex}
+.bar-titles{min-width:0;flex:1}
+.bar-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft);opacity:.95}
+.bar-title{font-family:var(--display);font-weight:700;font-size:18px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:4px;padding:10px 14px 4px;position:sticky;top:0;z-index:20;background:var(--bg)}
+.tabs.stuck{box-shadow:none}
+.tab{
+  flex:1;border:none;background:transparent;color:var(--ink-soft);
+  font-weight:600;font-size:14px;padding:10px 6px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;gap:7px;transition:.18s;
+}
+.tab svg{width:17px;height:17px}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.tab:not([aria-selected="true"]):hover{background:var(--surface-2)}
+
+/* ---------- screens ---------- */
+.screen{padding:6px 16px 40px;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- hero ---------- */
+.hero{padding:14px 2px 8px}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,8vw,44px);line-height:.98;letter-spacing:-.025em;margin:.1em 0 .35em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .route{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);letter-spacing:.02em;line-height:1.9}
+.hero .route b{color:var(--ink)}
+.hero .meta{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.hero .meta div{display:flex;flex-direction:column}
+.hero .meta .n{font-family:var(--display);font-weight:700;font-size:22px;line-height:1}
+.hero .meta .l{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+.legend span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.02em}
+.legend i{width:18px;height:3px;border-radius:2px;display:inline-block}
+
+/* ---------- spine / day list ---------- */
+.spine{position:relative;margin-top:6px}
+.day{position:relative;display:grid;grid-template-columns:54px 1fr;gap:0;}
+.rail{position:relative;display:flex;justify-content:center}
+.rail::before{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--line);border-radius:2px}
+.day:first-child .rail::before{top:28px}
+.day:last-child .rail::before{bottom:auto;height:28px}
+.leg-seg{position:absolute;top:0;bottom:0;width:3px;border-radius:2px}
+.node{position:relative;z-index:2;width:30px;height:30px;margin-top:14px;border-radius:50%;
+  background:var(--surface);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-weight:700;font-size:12px;color:var(--ink)}
+.node.travel{border-color:var(--sea)}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  margin:8px 0 8px 4px;padding:13px 14px;box-shadow:var(--shadow);text-align:left;width:100%;
+  display:block;transition:transform .15s,box-shadow .15s,border-color .15s;color:inherit;
+}
+.card:hover{transform:translateY(-1px);border-color:rgba(21,35,62,.22)}
+.card:active{transform:translateY(0)}
+.card .top{display:flex;align-items:baseline;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.card .date{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card .city{font-family:var(--display);font-weight:700;font-size:18px;letter-spacing:-.01em;margin:1px 0 0}
+.card .sub{color:var(--ink-soft);font-size:13.5px;margin-top:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+  padding:4px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft)}
+.chip svg{width:13px;height:13px}
+.chip.move{background:rgba(19,128,125,.1);color:var(--sea)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--clay-soft);color:var(--clay)}
+.chip.todo{background:#f6edd9;color:#9a7414}
+
+/* ---------- day detail ---------- */
+.chip.move,.chip.ok{max-width:58vw}
+.chip.move span,.chip.ok span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detailhead{padding:22px 2px 6px}
+.detailhead .date{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.detailhead h2{font-family:var(--display);font-weight:800;font-size:clamp(26px,7vw,38px);line-height:1;letter-spacing:-.02em;margin:6px 0 6px}
+.detailhead .where{color:var(--ink-soft);font-size:15px}
+.sec{margin-top:18px}
+.sec-h{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.sec-h .ic{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sec-h .ic svg{width:16px;height:16px}
+.sec-h h3{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.panel .row{padding:13px 15px;border-top:1px solid var(--line-soft)}
+.panel .row:first-child{border-top:none}
+.row .rt{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row .rt svg{font-size:17px}
+.troute .mid svg{font-size:18px}
+.opt-h .name svg,.eat .pin svg{font-size:16px}
+.row .rd{color:var(--ink-soft);font-size:13.5px;margin-top:3px}
+.row .meta-line{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:5px;letter-spacing:.02em}
+
+/* sleep block */
+.sleepbox{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px}
+.sleepbox .nm{font-weight:600;font-size:15.5px}
+.sleepbox .lo{font-size:13px;color:var(--muted);margin-top:2px}
+.nbadge{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--sea);background:rgba(19,128,125,.1);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.nbadge.alt{color:var(--muted);background:var(--surface-2)}
+.staymeter{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:.03em}
+.suggest{border-top:1px solid var(--line-soft);padding:13px 15px;background:#fbf7ef}
+.suggest-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#9a7414;margin-bottom:10px;line-height:1.5}
+.sugg{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:var(--surface)}
+.sugg:last-child{margin-bottom:0}
+.sugg-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sugg-nm{font-weight:700;font-size:14.5px}
+.sugg-tier{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--gold);background:#f6edd9;padding:2px 7px;border-radius:6px;white-space:nowrap;flex:0 0 auto}
+.sugg-desc{color:var(--ink-soft);font-size:13px;margin-top:5px;line-height:1.5}
+.sugg-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+.sugg-price{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--ink)}
+.sugg-link{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;
+  background:rgba(19,128,125,.1);color:var(--sea);padding:6px 11px;border-radius:9px}
+.sugg-link svg{width:12px;height:12px}
+
+/* expandable info (accordion) */
+.acc{border-top:1px solid var(--line-soft)}
+.acc:first-child{border-top:none}
+.acc-btn{width:100%;background:none;border:none;text-align:left;padding:13px 15px;display:flex;align-items:flex-start;gap:10px;color:inherit}
+.acc-btn .tw{flex:1;min-width:0}
+.acc-btn .nm{font-weight:600;font-size:15px;display:block}
+.acc-btn .pv{color:var(--ink-soft);font-size:13.5px;margin-top:2px;display:block}
+.acc-btn .car{flex:0 0 auto;color:var(--muted);transition:transform .25s;margin-top:3px}
+.acc[aria-expanded="true"] .car{transform:rotate(90deg)}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.acc-inner{padding:0 15px 14px 47px;color:var(--ink-soft);font-size:13.5px;line-height:1.55}
+.acc-inner p{margin:0 0 8px}
+.acc-inner .tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.04em;padding:3px 8px;border-radius:7px;margin:0 6px 6px 0;font-weight:700}
+.acc-inner .tag.hours{background:var(--surface-2);color:var(--ink-soft)}
+.acc-inner .tag.warn{background:var(--clay-soft);color:var(--clay)}
+.acc-inner .tag.tip{background:rgba(19,128,125,.1);color:var(--sea)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto;margin-top:7px}
+.booklabel{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
+
+/* eat list */
+.eat{display:flex;gap:11px;padding:13px 15px;border-top:1px solid var(--line-soft)}
+.eat:first-child{border-top:none}
+.eat .ed{flex:1}
+.eat .nm{font-weight:600;font-size:14.5px}
+.eat .wt{color:var(--ink-soft);font-size:13px;margin-top:2px}
+.eat .pl{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+.eat .pin{flex:0 0 auto;color:var(--gold);margin-top:2px}
+
+/* note callout */
+.callout{display:flex;gap:10px;padding:12px 14px;border-radius:13px;font-size:13.5px;line-height:1.5}
+.callout.warn{background:var(--clay-soft);color:#7c2f1a;border:1px solid rgba(177,69,40,.2)}
+.callout.info{background:rgba(19,128,125,.08);color:#0d5b59;border:1px solid rgba(19,128,125,.18)}
+.callout svg{flex:0 0 auto;margin-top:1px}
+.callout b{font-weight:700}
+
+/* ---------- transfers ---------- */
+.tfilter{display:flex;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.tf{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+.tf[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  margin-bottom:11px;padding:14px 15px;width:100%;text-align:left;display:block;color:inherit;transition:transform .15s,border-color .15s}
+.tcard:hover{transform:translateY(-1px);border-color:rgba(21,35,62,.22)}
+.tcard .tdate{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.troute{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.troute .pt{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:-.01em}
+.troute .mid{flex:0 0 auto;color:var(--sea);display:flex;align-items:center}
+.troute .line{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 11px)}
+.tcard .tmeta{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.cost{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--ink)}
+
+/* transfer detail option */
+.opt{border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden;background:var(--surface)}
+.opt.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.opt-h{padding:12px 14px;background:var(--surface-2)}
+.opt.best .opt-h{background:#fbf2dd}
+.opt-h .ol{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.opt-h .star{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--gold);padding:2px 7px;border-radius:6px}
+.opt-h .name{font-weight:700;font-size:15px}
+.opt-h .dur{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.02em}
+.opt-b{padding:12px 14px}
+.opt-b .kv{display:flex;gap:8px;font-size:13px;margin-bottom:7px}
+.opt-b .kv .k{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);flex:0 0 78px;padding-top:1px}
+.opt-b .kv .v{color:var(--ink-soft);flex:1}
+.booklinks{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.booklinks a{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;
+  background:rgba(19,128,125,.1);color:var(--sea);padding:6px 11px;border-radius:9px}
+.booklinks a:hover{background:rgba(19,128,125,.18)}
+.booklinks a svg{width:12px;height:12px}
+
+/* ---------- info ---------- */
+.infogrid{display:flex;flex-direction:column;gap:10px}
+.budget{background:var(--ink);color:#fff;border-radius:var(--r);padding:16px 17px;box-shadow:var(--shadow)}
+.budget .bt{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-soft)}
+.budget .tot{font-family:var(--display);font-weight:800;font-size:34px;margin:4px 0 1px;letter-spacing:-.02em}
+.budget .pp{font-size:12.5px;color:rgba(255,255,255,.7)}
+.budget .rows{margin-top:13px;border-top:1px solid rgba(255,255,255,.14);padding-top:11px;display:flex;flex-direction:column;gap:7px}
+.budget .br{display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,.85)}
+.budget .br .v{font-family:var(--mono);color:#fff}
+
+footer{padding:26px 18px 40px;text-align:center;color:var(--muted);font-size:12px;font-family:var(--mono);letter-spacing:.02em}
+.infolist{margin:9px 0 0;padding-left:4px;list-style:none;color:var(--ink-soft);font-size:13.5px;line-height:1.5}
+.infolist li{position:relative;padding-left:16px;margin-bottom:7px}
+.infolist li:last-child{margin-bottom:0}
+.infolist li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.infolink{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:13px;font-weight:600;background:rgba(19,128,125,.1);color:var(--sea);padding:8px 13px;border-radius:9px}
+.infolink svg{width:13px;height:13px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+@media (min-width:620px){
+  .day{grid-template-columns:64px 1fr}
+  .hero h1{margin-top:.2em}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar" id="bar">
+    <button class="back" id="back" aria-label="Indietro">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="bar-titles">
+      <div class="bar-kicker" id="barKicker">2 → 19 agosto 2026</div>
+      <div class="bar-title" id="barTitle">Indonesia · Java · Bali</div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sezioni">
+    <button class="tab" role="tab" data-tab="days" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Giorni</button>
+    <button class="tab" role="tab" data-tab="moves" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/><circle cx="4" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>Spostamenti</button>
+    <button class="tab" role="tab" data-tab="info" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>Info</button>
+  </nav>
+
+  <main id="main"></main>
+  <footer>Diario di viaggio · Indonesia, Java &amp; Bali 2026 ✺ prezzi e orari da riverificare prima di partire</footer>
+</div>
+
+<script>
+/* ============ ICONE ============ */
+const I = {
+  plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2a.5.5 0 0 0-.5.8L8 11l-3 3-2-.5a.5.5 0 0 0-.5.8L5 18l2.7 2.5a.5.5 0 0 0 .8-.5L8 18l3-3 3.4 3.7a.5.5 0 0 0 .8-.5z"/></svg>',
+  boat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h18l-2 5a3 3 0 0 1-2.7 1.7H7.7A3 3 0 0 1 5 18z"/><path d="M5 13V7a1 1 0 0 1 1-1h7l5 5"/><path d="M12 6V3"/></svg>',
+  train:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.5-4A2 2 0 0 1 8.4 5.7h7.2a2 2 0 0 1 1.9 1.3L19 11"/><path d="M4 11h16v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="14.5" r="1"/><circle cx="16.5" cy="14.5" r="1"/></svg>',
+  bed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-7a2 2 0 0 1 2-2h12a4 4 0 0 1 4 4v5M3 13h18M3 18v2M21 16v4"/><path d="M7 9V7a1 1 0 0 1 1-1h3"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  fork:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 11v10M17 3c-1.5 0-2.5 1.5-2.5 4.5S15.5 13 17 13v8"/></svg>',
+  move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.5 7-11a7 7 0 0 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  warn:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.3 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.3a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  info:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M16 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>',
+  chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+};
+const modeIcon = m => I[m] || I.car;
+const modeColor = m => ({plane:'var(--ink)',boat:'var(--sea)',train:'var(--gold)',car:'var(--gold)'}[m]||'var(--gold)');
+
+/* ============ LINK PRENOTAZIONE ATTRAZIONI ============ */
+/* chiave = sottostringa (minuscolo) del nome attrazione · valore = alternative [nome, url] */
+const BOOK = {
+  'borobudur':[['Sito ufficiale','https://ticket.borobudurpark.com/en/'],['GetYourGuide','https://www.getyourguide.it/s/?q=Borobudur%20sunrise'],['Klook','https://www.klook.com/en-US/search/?query=Borobudur']],
+  'prambanan':[['Sito ufficiale','https://ticket.borobudurpark.com/en/'],['GetYourGuide','https://www.getyourguide.it/s/?q=Prambanan'],['Klook','https://www.klook.com/en-US/search/?query=Prambanan']],
+  'ratu boko':[['Sito ufficiale','https://ticket.borobudurpark.com/en/'],['GetYourGuide','https://www.getyourguide.it/s/?q=Ratu%20Boko']],
+  'batik':[['GetYourGuide','https://www.getyourguide.it/s/?q=Yogyakarta%20batik'],['Klook','https://www.klook.com/en-US/search/?query=batik%20Yogyakarta']],
+  'cratere del bromo':[['GetYourGuide','https://www.getyourguide.it/s/?q=Mount%20Bromo'],['Klook','https://www.klook.com/en-US/search/?query=Mount%20Bromo'],['12Go','https://12go.asia']],
+  'monkey forest':[['Sito ufficiale','https://monkeyforestubud.com'],['Klook','https://www.klook.com/en-US/search/?query=Monkey%20Forest%20Ubud'],['GetYourGuide','https://www.getyourguide.it/s/?q=Monkey%20Forest%20Ubud']],
+  'legong':[['GetYourGuide','https://www.getyourguide.it/s/?q=Ubud%20Legong%20dance'],['Klook','https://www.klook.com/en-US/search/?query=Ubud%20dance']],
+  'massaggio':[['GetYourGuide','https://www.getyourguide.it/s/?q=Ubud%20spa%20massage'],['Klook','https://www.klook.com/en-US/search/?query=Ubud%20spa']],
+  'turtle point':[['GetYourGuide','https://www.getyourguide.it/s/?q=Gili%20Trawangan%20snorkeling'],['Klook','https://www.klook.com/en-US/search/?query=Gili%20snorkeling']],
+  'snorkeling 3 isole':[['GetYourGuide','https://www.getyourguide.it/s/?q=Gili%20islands%20snorkeling'],['Klook','https://www.klook.com/en-US/search/?query=Gili%203%20islands%20snorkeling']],
+  'tanah lot':[['GetYourGuide','https://www.getyourguide.it/s/?q=Tanah%20Lot'],['Klook','https://www.klook.com/en-US/search/?query=Tanah%20Lot']],
+  'kecak':[['Klook','https://www.klook.com/en-US/search/?query=Uluwatu%20Kecak'],['Tiket.com','https://www.tiket.com/to-do/search?q=Kecak%20Uluwatu'],['GetYourGuide','https://www.getyourguide.it/s/?q=Uluwatu%20Kecak']],
+  'cucina balinese':[['GetYourGuide','https://www.getyourguide.it/s/?q=Bali%20cooking%20class'],['Klook','https://www.klook.com/en-US/search/?query=Bali%20cooking%20class']],
+  'grand palace':[['Klook','https://www.klook.com/en-US/search/?query=Grand%20Palace%20Bangkok'],['GetYourGuide','https://www.getyourguide.it/s/?q=Grand%20Palace%20Bangkok']],
+  'wat pho':[['Klook','https://www.klook.com/en-US/search/?query=Wat%20Pho%20Bangkok']],
+  'chao phraya':[['GetYourGuide','https://www.getyourguide.it/s/?q=Chao%20Phraya%20cruise'],['Klook','https://www.klook.com/en-US/search/?query=Chao%20Phraya%20dinner%20cruise']],
+};
+const bookFor = nm => {const k=String(nm).toLowerCase(); const hit=Object.keys(BOOK).find(key=>k.includes(key)); return hit?BOOK[hit]:null;};
+
+/* ============ SUGGERIMENTI ALLOGGI (cancellazione gratis · colazione · bagno privato) ============ */
+const UBUD_SUGGEST=[
+  {nm:"Permana Ubud Cottage",tier:"Economico",desc:"Camera con terrazza vista risaie e piccola piscina, gestione familiare. A breve distanza dal centro.",price:"~25–40 €/notte"},
+  {nm:"Aksmi Suites & Villas",tier:"Mid-range",desc:"Camere ampie e moderne con piscina, posizione comoda al centro di Ubud. Ottimo rapporto qualità-prezzo.",price:"~50–75 €/notte"},
+  {nm:"Alaya Resort Ubud",tier:"Coccola",desc:"Resort di design in pieno centro (vicino Ubud Palace), piscina, spa e colazione molto curata.",price:"~120–160 €/notte"},
+];
+const GILI_SUGGEST=[
+  {nm:"Ani Bungalows",tier:"Economico",desc:"Bungalow puliti con A/C e bagno privato, colazione semplice inclusa, noleggio bici. Posizione comoda.",price:"~35–50 €/notte"},
+  {nm:"Cocana Resort / Natya Hotel",tier:"Mid-range",desc:"Piscina, vicino a spiaggia e porto, camere moderne con colazione. Buona base per snorkeling e tramonti.",price:"~70–100 €/notte"},
+  {nm:"Pearl Sunset Resort (adults only)",tier:"Coccola",desc:"Fronte tramonto sul lato ovest, atmosfera per coppie, colazione inclusa. Molto romantico.",price:"~130–180 €/notte"},
+];
+const SEMINYAK_SUGGEST=[
+  {nm:"The Light Exclusive Villas",tier:"Economico",desc:"Ville compatte con accesso piscina, vicino a ristoranti e spiaggia, colazione inclusa.",price:"~45–65 €/notte"},
+  {nm:"Four Points by Sheraton Bali, Seminyak",tier:"Mid-range",desc:"Piscina sul tetto, zona Petitenget centrale, colazione a buffet. Affidabile e ben posizionato.",price:"~85–110 €/notte"},
+  {nm:"TS Suites Seminyak",tier:"Coccola",desc:"Design moderno, grande piscina, a pochi passi dalla 'eat street' e dai beach club. Colazione inclusa.",price:"~120–160 €/notte"},
+];
+
+/* ============ DATI ============ */
+const TRIP = {
+  days:[
+   {n:1,date:"Dom 2 ago",city:"In volo verso Bangkok",area:"Roma → Bangkok",vibe:"Si parte. Notte in volo.",
+    move:{type:"travel",mode:"plane",summary:"Volo ITA da Roma FCO 15:15, notte a bordo.",tid:"t1"},
+    sleep:{name:"Si dorme in aereo",loc:"Volo ITA Airways",booked:"info"},
+    visit:[{nm:"Preparativi & partenza",pv:"Volo ITA alle 15:15 da Fiumicino.",
+      tags:[["hours","Check-in 3h prima"],["tip","ITA: trolley 55×35×25 (8 kg) + zaino sotto il sedile a testa"]],
+      body:"Arrivo a Bangkok alle 07:25 del giorno dopo (ora locale). Parcheggio aeroporto già prenotato."}],
+    eat:[{nm:"Cena a bordo",wt:"In volo. Se fai scalo, pad thai o mango sticky rice al Suvarnabhumi.",pl:"Aeroporto BKK"}],
+    orari:[["clock","Volo FCO 15:15 · check-in 3h prima"]]},
+
+   {n:2,date:"Lun 3 ago",city:"Giacarta",area:"Bangkok → Giacarta",vibe:"Primo impatto con l'Indonesia: caos, profumi, street food.",
+    move:{type:"travel",mode:"plane",summary:"Cambio aeroporto a Bangkok (BKK→DMK), poi volo per Giacarta.",tid:"t1"},
+    sleep:{name:"Jambuluwuk Heritage Menteng Suites",loc:"Menteng, Giacarta · 1 notte",booked:"ok"},
+    callout:{type:"warn",html:"<b>Cambio aeroporto a Bangkok.</b> Atterri a BKK Suvarnabhumi alle 07:25 ma riparti da DMK Don Mueang alle 11:05: ~45–60 min di trasferimento. Sbriga subito immigrazione e bagagli."},
+    visit:[{nm:"Passeggiata serale a Jalan Sabang",pv:"Strada dello street food nel cuore di Giacarta.",
+      tags:[["tip","Gratis · solo street food da assaggiare"]],
+      body:"Bancarelle di sera lungo Jalan Sabang e Jalan Jaksa. Atmosfera viva, perfetta per il primo assaggio di cucina indonesiana appena arrivati."}],
+    eat:[{nm:"Nasi Goreng Kambing",wt:"Riso fritto con agnello, da bancarella.",pl:"Jalan Sabang"},
+         {nm:"Sate Kambing",wt:"Spiedini di capra alla brace.",pl:"Jalan Sabang"},
+         {nm:"Martabak + Bintang",wt:"Frittella farcita dolce/salata e birra locale.",pl:"Jalan Jaksa"}],
+    orari:[["warn","Cambio aeroporto BKK→DMK, scalo stretto"],["clock","Volo DMK 11:05 → CGK 14:40"]]},
+
+   {n:3,date:"Mar 4 ago",city:"Yogyakarta",area:"Giacarta → Yogyakarta",vibe:"Capitale culturale di Java: batik, templi, cucina giavanese.",
+    move:{type:"travel",mode:"train",summary:"Treno panoramico da Giacarta (Gambir) a Yogyakarta, ~6h.",tid:"t2"},
+    sleep:{name:"Hotel Citradream Tugu Yogyakarta",loc:"Vicino Malioboro · 3 notti",booked:"ok"},
+    visit:[{nm:"Arrivo & sera a Malioboro",pv:"La via pedonale-mercato più famosa di Yogya.",
+      tags:[["tip","Cena nei warung lungo la via"]],
+      body:"Check-in vicino Malioboro nel pomeriggio. La sera la strada si accende di carretti e angkringan: il modo migliore per entrare nel ritmo di Yogya."}],
+    eat:[{nm:"Gudeg Yu Djum",wt:"Il gudeg più famoso: jackfruit stufato nel cocco.",pl:"zona Wijilan / Kraton"},
+         {nm:"Angkringan",wt:"Carretti con sate e bevande allo zenzero.",pl:"Jalan Malioboro"}],
+    orari:[["clock","Treno mattutino da Gambir (~08:00) → arrivo pomeriggio"]]},
+
+   {n:4,date:"Mer 5 ago",city:"Yogyakarta",area:"Borobudur",vibe:"Alba sul tempio buddista più grande del mondo.",
+    move:{type:"stay",summary:"Giornata in escursione a Borobudur (~1h da Yogya)."},
+    sleep:{name:"Hotel Citradream Tugu Yogyakarta",loc:"Vicino Malioboro",booked:"ok"},
+    visit:[
+      {nm:"Borobudur all'alba 🌅",pv:"Tempio buddista UNESCO, il più grande al mondo.",
+       tags:[["warn","Alba a numero chiuso: solo ~100 posti/giorno"],["hours","Sveglia 04:30 · rientro ~09:00"]],
+       body:"Sveglia alle 04:30. L'ingresso all'alba è un biglietto premium separato (~65 €/IDR 1.000.000, colazione inclusa) limitato a ~100 persone al giorno: prenota con largo anticipo. In alternativa, la salita normale al tempio costa ~30 € (IDR 455K). Solo sul sito ufficiale o tramite tour che includono transfer e guida."},
+      {nm:"Kraton (Palazzo del Sultano)",pv:"Cuore della monarchia giavanese.",
+       tags:[["hours","Ingresso ~0,70 €"]],body:"Visita nel primo pomeriggio dopo il rientro e la colazione."},
+      {nm:"Taman Sari — Palazzo d'Acqua",pv:"Antichi bagni reali e gallerie.",
+       tags:[["hours","Ingresso ~0,80 €"]],body:"A breve distanza dal Kraton."},
+      {nm:"Wayang Kulit al Sonobudoyo 🎭",pv:"Teatro delle ombre tradizionale.",
+       tags:[["hours","Spettacolo ore 20:00 · ~1 €"]],body:"Spettacolo serale di marionette: una delle esperienze più autentiche di Yogya."}],
+    eat:[{nm:"Via Via Café",wt:"Cucina indonesiana e internazionale, jazz il venerdì.",pl:"Prawirotaman"},
+         {nm:"House of Raminten",wt:"Locale a tema artistico, Wedang Ronde (zenzero caldo).",pl:"Yogyakarta"},
+         {nm:"Bakpia",wt:"Dolcetti ripieni, perfetti come souvenir.",pl:"Malioboro"}],
+    orari:[["warn","Borobudur alba SOLO su prenotazione"],["clock","Sveglia 04:30 · Wayang Kulit 20:00"]]},
+
+   {n:5,date:"Gio 6 ago",city:"Yogyakarta",area:"Prambanan · Ratu Boko",vibe:"Templi indù e tramonto sull'altopiano.",
+    move:{type:"stay",summary:"Escursione a Prambanan e Ratu Boko (~30 min da Yogya)."},
+    sleep:{name:"Hotel Citradream Tugu Yogyakarta",loc:"Vicino Malioboro",booked:"ok"},
+    visit:[
+      {nm:"Prambanan",pv:"Maestoso complesso di templi indù, UNESCO.",
+       tags:[["hours","Apre 06:30 · ~24 €"]],body:"Biglietto combinato Borobudur+Prambanan disponibile. ~30 min in bus da Yogya."},
+      {nm:"Ratu Boko al tramonto 🌇",pv:"Sito archeologico su altopiano panoramico.",
+       tags:[["hours","Tramonto ~17:00–18:00 · ~6 €"]],body:"Perfetto a fine giornata per la luce dorata sui templi in lontananza."},
+      {nm:"Batik workshop",pv:"Corso della tecnica di tintura tipica di Yogya.",
+       tags:[["tip","Alternativa: shopping a Malioboro"]],body:"Imparare a fare il batik è un modo bellissimo di portarsi a casa un pezzo di Java."}],
+    eat:[{nm:"Gudeg Pawon",wt:"Si mangia direttamente in cucina, atmosfera unica.",pl:"Gedung Kuning · apre alle 22:00!"},
+         {nm:"Sate Klathak",wt:"Spiedini di capra su forcine di ferro alla brace.",pl:"Yogyakarta (tipicissimo)"},
+         {nm:"SS Waroeng (Spesial Sambal)",wt:"Menù vastissimo di sambal, ~3 € a testa.",pl:"vicino Prawirotaman"}],
+    orari:[["clock","Prambanan 06:30 · Ratu Boko tramonto ~17:30 · Gudeg Pawon apre alle 22:00"]]},
+
+   {n:6,date:"Ven 7 ago",city:"Cemoro Lawang (Bromo)",area:"Yogyakarta → Bromo",vibe:"Paesaggio lunare e vulcani fumanti.",
+    move:{type:"travel",mode:"car",summary:"Lungo trasferimento Yogyakarta → Cemoro Lawang via Probolinggo.",tid:"t4"},
+    sleep:{name:"Sky View Bromo Guest House",loc:"Ngadisari (Bromo) · 1 notte",booked:"ok"},
+    callout:{type:"warn",html:"<b>Vincolo orario.</b> L'ultimo minivan da Probolinggo a Cemoro Lawang parte verso le <b>16:00</b>. Parti presto da Yogya: il transfer privato/shuttle è più sicuro."},
+    visit:[
+      {nm:"Cratere del Bromo",pv:"Salita di 253 scalini fino al bordo fumante.",
+       tags:[["tip","Pomeriggio = poca gente"],["hours","Ingresso parco ~15 €"]],
+       body:"Attraversamento del 'mare di sabbia' e salita al cratere nel primo pomeriggio, quando i tour del mattino sono già scesi."},
+      {nm:"Tramonto da Mentigen Hill 🌇",pv:"Luce dorata sul paesaggio vulcanico.",
+       tags:[["tip","Vestiti a strati: fa freddo"]],body:"Tramonto dal bordo del cratere o da Mentigen Hill, sopra il villaggio."}],
+    eat:[{nm:"Café Lava Hostel",wt:"L'unico vero ristorante del villaggio, piatti semplici.",pl:"Cemoro Lawang · ~5–8 €"},
+         {nm:"Porta snack da Probolinggo",wt:"Il villaggio ha pochissimi locali: rifornisciti prima.",pl:"⚠️ opzioni limitate"}],
+    orari:[["warn","Ultimo minivan Probolinggo→Cemoro Lawang ~16:00"]]},
+
+   {n:7,date:"Sab 8 ago",city:"Ubud (Bali)",area:"Bromo → Bali",vibe:"Dal vulcano alle risaie: cuore spirituale di Bali.",
+    move:{type:"travel",mode:"plane",summary:"Transfer a Surabaya + volo per Bali (volo già prenotato).",tid:"t5"},
+    sleep:{name:"Alloggio a Ubud",loc:"3 notti",booked:"todo",suggest:UBUD_SUGGEST},
+    callout:{type:"warn",html:"<b>Volo SUB→DPS confermato alle 14:00.</b> Da Ngadisari a Surabaya servono ~4h: parti <b>entro le 08:00</b>. Alba al Bromo solo se breve."},
+    visit:[{nm:"Viewpoint mattutino del Bromo 🌅",pv:"Seruni Point con la luce del mattino, senza folla.",
+      tags:[["tip","Opzionale, solo se hai tempo"]],
+      body:"Passeggiata mattutina breve prima di partire. Poi colazione leggera e via verso Surabaya per il volo delle 14:00."}],
+    eat:[{nm:"Babi Guling Ibu Oka",wt:"Il maiale arrosto balinese più famoso di Ubud.",pl:"Jl. Suweta · di fronte al Palazzo Reale"},
+         {nm:"Nasi Campur al warung",wt:"Primo impatto balinese vicino all'hotel.",pl:"Ubud"}],
+    orari:[["warn","Parti dal Bromo entro le 08:00"],["clock","Volo SUB 14:00 → DPS 16:00"]]},
+
+   {n:8,date:"Dom 9 ago",city:"Ubud (Bali)",area:"Ubud",vibe:"Risaie, scimmie e danza balinese.",
+    move:{type:"stay",summary:"Giornata a Ubud e dintorni."},
+    sleep:{name:"Alloggio a Ubud",loc:"Ubud",booked:"todo"},
+    visit:[
+      {nm:"Risaie di Tegallalang 🌾",pv:"Terrazze di riso a perdita d'occhio.",
+       tags:[["hours","Vai prima delle 08:30"],["tip","Colazione con vista nei warung panoramici"]],
+       body:"Presto al mattino eviti folla e calore. ~1 € d'ingresso."},
+      {nm:"Sacred Monkey Forest",pv:"Santuario nella foresta con scimmie e templi.",
+       tags:[["hours","08:30–18:00 · ~5 €"]],body:"Tieni occhiali e cibo al sicuro dalle scimmie."},
+      {nm:"Ubud Palace & mercato",pv:"Puri Saren e il mercato d'artigianato.",body:"Pomeriggio tra arte e shopping nel centro di Ubud."},
+      {nm:"Danza Legong 💃",pv:"Spettacolo serale al Puri Saren.",
+       tags:[["hours","~19:30 · 5–8 €"]],body:"Danza tradizionale balinese al Palazzo Reale o al Pura Dalem."}],
+    eat:[{nm:"Warung Nasi Campur Bu Rus",wt:"Nasi campur autentico (~3 €).",pl:"Ubud centro"},
+         {nm:"Kedaton Warung",wt:"Buffet di piatti pronti, ottimo rapporto qualità/prezzo.",pl:"Ubud"},
+         {nm:"Gedang Sisi Warung",wt:"Cena all'aperto nel verde: Nasi Campur + Gado Gado.",pl:"accanto al Palazzo Reale"}],
+    orari:[["clock","Tegallalang prima delle 08:30 · Legong ~19:30"]]},
+
+   {n:9,date:"Lun 10 ago",city:"Ubud (Bali)",area:"Ubud",vibe:"Grotte, palazzi d'acqua e massaggio balinese.",
+    move:{type:"stay",summary:"Giornata a Ubud e dintorni."},
+    sleep:{name:"Alloggio a Ubud",loc:"Ubud",booked:"todo"},
+    visit:[
+      {nm:"Goa Gajah (Grotta dell'Elefante)",pv:"Sito archeologico intenso e suggestivo.",
+       tags:[["hours","08:00–16:30 · ~2 €"]],body:"Breve ma intensa visita al mattino."},
+      {nm:"Tirta Gangga",pv:"Palazzo reale con laghetti e carpe.",
+       tags:[["hours","~2 €"]],body:"Pomeriggio tra fontane e giardini d'acqua."},
+      {nm:"Spa & massaggio balinese",pv:"Obbligatorio almeno una volta a Bali.",
+       tags:[["tip","~10 €/h · prenota"]],body:"Tardo pomeriggio: massaggio o bagno nei petali di fiori per chiudere la giornata."}],
+    eat:[{nm:"Bali Buda Café",wt:"Colazione sana, mango tart spettacolare.",pl:"Jl. Hanoman, Ubud"},
+         {nm:"Daily Baguette",wt:"Croissant e dolci francesi.",pl:"⏰ esauriti dopo le 10:30!"},
+         {nm:"Warung Pon",wt:"Costine di maiale morbidissime, pork kebab con arachidi.",pl:"Ubud"}],
+    orari:[["clock","Goa Gajah 08:00–16:30 · Daily Baguette croissant finiti dopo le 10:30"]]},
+
+   {n:10,date:"Mar 11 ago",city:"Gili Trawangan",area:"Bali → Gili",vibe:"Niente auto, niente moto: solo bici, mare e tartarughe.",
+    move:{type:"travel",mode:"boat",summary:"Fast boat da Bali a Gili Trawangan.",tid:"t6"},
+    sleep:{name:"Alloggio a Gili Trawangan",loc:"3 notti",booked:"todo",suggest:GILI_SUGGEST},
+    visit:[{nm:"Snorkeling al Turtle Point 🐢",pv:"Nuotare con le tartarughe marine.",
+      tags:[["tip","Giugno–settembre è il periodo migliore"],["hours","~9 €"]],
+      body:"Prima uscita snorkeling nel pomeriggio. Poi tramonto in un bar sulla spiaggia."}],
+    eat:[{nm:"Mercato coperto serale",wt:"Pesce fresco scelto e cotto davanti a te.",pl:"lungomare ovest di Gili T"},
+         {nm:"Sate di pesce & gamberi",wt:"Dai carretti, alla griglia.",pl:"lungomare"}],
+    orari:[["clock","Fast boat al mattino (mare più calmo) · arrivo a mezzogiorno per lo snorkeling"]]},
+
+   {n:11,date:"Mer 12 ago",city:"Gili Trawangan",area:"Gili Trawangan",vibe:"Tre isole, statue subacquee e giri in bici.",
+    move:{type:"stay",summary:"Giornata tra mare e isole."},
+    sleep:{name:"Alloggio a Gili Trawangan",loc:"Gili T",booked:"todo"},
+    visit:[
+      {nm:"Snorkeling 3 isole",pv:"Turtle Point, The Nest, Gili Air.",
+       tags:[["hours","Partenza ore 10:00 · ~9 €"]],body:"Escursione di mezza giornata che tocca tutte e tre le Gili, con sosta a Gili Meno per il pranzo."},
+      {nm:"The Nest — statue subacquee",pv:"Le sculture di Jason Taylor a Gili Meno.",body:"Cerchio di figure umane sul fondale, suggestivo da snorkeling."},
+      {nm:"Giro dell'isola in bici",pv:"Tutta Gili T in circa un'ora.",
+       tags:[["tip","Niente auto/moto · solo bici"]],body:"Noleggio bici ~2 €. Modo perfetto per scoprire spiagge nascoste."}],
+    eat:[{nm:"Fresh market notturno",wt:"Il pesce più fresco dell'arcipelago.",pl:"zona porto, Gili T"},
+         {nm:"Corso di cucina balinese",wt:"Salsa di arachidi per il satay (facoltativo ~15 €).",pl:"Gili T"},
+         {nm:"The Nest Beach Club",wt:"Cocktail al tramonto.",pl:"spiaggia"}],
+    orari:[["clock","Snorkeling 3 isole: partenza ore 10:00"]]},
+
+   {n:12,date:"Gio 13 ago",city:"Gili Trawangan",area:"Gili Trawangan",vibe:"Giorno extra in paradiso: immersioni, altalene sul mare e lentezza.",
+    move:{type:"stay",summary:"Terzo giorno alle Gili: mare e relax."},
+    sleep:{name:"Alloggio a Gili Trawangan",loc:"Gili T",booked:"todo"},
+    visit:[
+      {nm:"Discover Scuba Diving 🤿",pv:"Prima immersione anche senza brevetto.",
+       tags:[["tip","~45–70 € · con istruttore"],["hours","Acque calme, tartarughe e coralli"]],
+       body:"Le Gili sono tra i posti più economici e belli per provare le immersioni. In alternativa, corso PADI Open Water su più giorni."},
+      {nm:"Altalene sul mare al tramonto 📸",pv:"Le iconiche swing di Gili Trawangan.",
+       tags:[["tip","Gratis o con consumazione al bar"]],body:"Le altalene piantate nell'acqua sul lato ovest sono l'immagine simbolo dell'isola: perfette al tramonto."},
+      {nm:"Gita a Gili Meno",pv:"L'isola più tranquilla delle tre.",
+       tags:[["tip","Public boat o kayak"]],body:"Mezza giornata sull'isola più silenziosa e romantica, tra laguna salata e spiagge deserte."},
+      {nm:"SUP, kayak o yoga all'alba 🧘",pv:"Mattina lenta sull'acqua o sul tappetino.",body:"Molti alloggi prestano paddleboard e kayak; diverse scuole offrono lezioni di yoga vista mare."}],
+    eat:[{nm:"Warung locale (Kayu Café / Warung Indonesia)",wt:"Nasi e Mie goreng a prezzi locali, lontano dalla folla.",pl:"interno isola, fuori dal lungomare"},
+         {nm:"Night market — il bis",wt:"Pesce freschissimo grigliato: merita una seconda volta.",pl:"zona porto, Gili T"},
+         {nm:"Pituq Café / La Dolce Vita",wt:"Voglia di sano o di pizza-pasta vista mare.",pl:"lungomare"}],
+    orari:[["clock","Immersioni di norma al mattino · altalene al tramonto"]]},
+
+   {n:13,date:"Ven 14 ago",city:"Seminyak (Bali)",area:"Gili → Bali",vibe:"Ritorno a Bali e tempio sul mare al tramonto.",
+    move:{type:"travel",mode:"boat",summary:"Fast boat di ritorno alle coste di Bali.",tid:"t7"},
+    sleep:{name:"Alloggio a Seminyak/Kuta",loc:"3 notti",booked:"todo",suggest:SEMINYAK_SUGGEST},
+    visit:[{nm:"Tanah Lot al tramonto 🌇",pv:"Tempio sul mare, tra i più iconici di Bali.",
+      tags:[["hours","~3 € · controlla le maree"]],
+      body:"Mattina di relax o yoga alle Gili, poi fast boat. Nel tardo pomeriggio, il tempio di Tanah Lot al tramonto."}],
+    eat:[{nm:"Cena a Jimbaran",wt:"Pesce alla griglia coi piedi nella sabbia, gamelan in lontananza.",pl:"Jimbaran Beach · imperdibile"},
+         {nm:"Nook Restaurant",wt:"Immerso nelle risaie, cucina indonesiana e smoothie.",pl:"vicino Seminyak"}],
+    orari:[["clock","Fast boat in mattinata · Tanah Lot al tramonto ~18:00"]]},
+
+   {n:14,date:"Sab 15 ago",city:"Seminyak (Bali)",area:"Uluwatu",vibe:"Scogliere, surf e danza Kecak al tramonto.",
+    move:{type:"stay",summary:"Penisola di Bukit e spiagge del sud."},
+    sleep:{name:"Alloggio a Seminyak/Kuta",loc:"Seminyak",booked:"todo"},
+    visit:[
+      {nm:"Spiaggia di Padang Padang",pv:"Location di 'Mangia Prega Ama'.",body:"Mattina tra onde e scogliere nascoste della penisola di Bukit."},
+      {nm:"Tempio di Uluwatu",pv:"A 70 m sopra l'oceano, XI secolo.",
+       tags:[["hours","Ingresso ~3 €"]],body:"Attenzione alle scimmie dispettose all'ingresso."},
+      {nm:"Danza Kecak al tramonto 🔥",pv:"200+ danzatori, storia del Ramayana.",
+       tags:[["hours","Inizia al tramonto ~18:00 · 9 €"],["tip","Arriva alle 17:00 per i posti"]],
+       body:"Spettacolo all'aperto sulle scogliere di Uluwatu, con il sole che cala sull'oceano: uno dei momenti più belli di Bali."}],
+    eat:[{nm:"Cena a Jimbaran",wt:"Tavoli sulla spiaggia: aragosta, gamberoni, pesce alla griglia.",pl:"Jimbaran Bay"},
+         {nm:"Warung sulla spiaggia",wt:"Pesce fresco e succhi tropicali.",pl:"Padang Padang"}],
+    orari:[["clock","Kecak inizia al tramonto ~18:00 (arriva alle 17:00)"]]},
+
+   {n:15,date:"Dom 16 ago",city:"Canggu (Bali)",area:"Seminyak · Canggu",vibe:"Giornata lenta tra cucina, onde e beach club.",
+    move:{type:"stay",summary:"Relax tra Seminyak e Canggu."},
+    sleep:{name:"Alloggio a Seminyak/Kuta",loc:"Seminyak",booked:"todo"},
+    visit:[
+      {nm:"Corso di cucina balinese 👩‍🍳",pv:"Nasi Goreng, Satay, salsa d'arachidi.",
+       tags:[["tip","~20 € · pranzo incluso"]],body:"Impari Nasi Goreng, Satay con salsa d'arachidi, curry di verdure e Dadar Gulung (crepes al cocco)."},
+      {nm:"Canggu",pv:"Onde dei surfisti e atmosfera rilassata.",body:"Pomeriggio nella zona più hipster di Bali, tra caffè e tavole da surf."},
+      {nm:"Beach club al tramonto",pv:"Cocktail e DJ con vista oceano.",body:"Chiusura in stile con un beach club sul mare (es. La Brisa, The Lawn)."}],
+    eat:[{nm:"Old Man's",wt:"Il beach bar più iconico di Canggu, Bintang e burger.",pl:"Jl. Batu Bolong, Canggu"},
+         {nm:"Bebek Betutu",wt:"Anatra cotta lenta nelle foglie di banana.",pl:"warung di Canggu"}],
+    orari:[["clock","Corso di cucina al mattino · beach club al tramonto"]]},
+
+   {n:16,date:"Lun 17 ago",city:"Bangkok",area:"Bali → Bangkok",vibe:"Si chiude l'anello: ultimo tratto thailandese.",
+    move:{type:"travel",mode:"plane",summary:"Volo Bali → Bangkok (già prenotato).",tid:"t8"},
+    sleep:{name:"Wild Orchid Villa Bangkok",loc:"Bangkok · 2 notti",booked:"ok"},
+    callout:{type:"info",html:"È la <b>Festa dell'Indipendenza indonesiana</b>! Al mattino a Bali troverai parate e bandiere prima di partire."},
+    visit:[{nm:"Sera libera a Bangkok",pv:"Khao San Road o Chatuchak night market.",
+      tags:[["hours","Volo DPS 12:10 → DMK 15:40"]],
+      body:"Arrivo a Don Mueang, check-in e serata libera tra i mercati notturni della città."}],
+    eat:[{nm:"Pad Thai di strada",wt:"Da un venditore, quello autentico.",pl:"Khao San / Asiatique"},
+         {nm:"Mango sticky rice",wt:"Riso glutinoso con mango e cocco.",pl:"Bangkok"},
+         {nm:"Som Tam",wt:"Insalata di papaya verde piccante.",pl:"Bangkok"}],
+    orari:[["clock","Volo DPS 12:10 → DMK 15:40 (arrivi a Don Mueang)"]]},
+
+   {n:17,date:"Mar 18 ago",city:"Bangkok",area:"Bangkok",vibe:"Templi d'oro e crociera sul fiume.",
+    move:{type:"stay",summary:"Giornata tra templi e fiume Chao Phraya."},
+    sleep:{name:"Wild Orchid Villa Bangkok",loc:"Bangkok",booked:"ok"},
+    visit:[
+      {nm:"Grand Palace & Wat Phra Kaeo",pv:"Il Tempio del Budda di Smeraldo.",
+       tags:[["hours","08:30–15:30 · ~12 €"],["warn","Dress code rigoroso (spalle e gambe coperte)"]],
+       body:"Arriva presto per evitare folla e caldo. Abbigliamento coprente obbligatorio."},
+      {nm:"Wat Pho",pv:"Il grande Budda reclinante.",
+       tags:[["hours","08:00–18:30"]],body:"A piedi dal Grand Palace. Anche culla del massaggio thai."},
+      {nm:"Crociera sul Chao Phraya",pv:"Bangkok vista dal fiume.",body:"Pomeriggio in barca; la sera, mercato galleggiante o Asiatique."}],
+    eat:[{nm:"Tom Yum Goong",wt:"Zuppa speziata con gamberi.",pl:"vicino Grand Palace"},
+         {nm:"Yaowarat (Chinatown)",wt:"Gamberi e granchi alla griglia, dim sum notturno.",pl:"Yaowarat Road"}],
+    orari:[["warn","Grand Palace: dress code rigoroso"],["clock","Grand Palace 08:30–15:30 · Wat Pho 08:00–18:30"]]},
+
+   {n:18,date:"Mer 19 ago",city:"Roma",area:"Bangkok → Roma",vibe:"Ultimo shopping e ritorno a casa.",
+    move:{type:"travel",mode:"plane",summary:"Volo ITA Bangkok → Roma.",tid:"t9"},
+    sleep:{name:"A casa 🏠",loc:"Roma",booked:"info"},
+    visit:[{nm:"Mattina di shopping",pv:"MBK Center o Chatuchak.",
+      tags:[["hours","Volo BKK 12:15 → FCO 19:15"]],
+      body:"Ultima mattinata libera. ⚠️ Riparti da BKK Suvarnabhumi (non DMK): tienine conto per il transfer in città."}],
+    eat:[{nm:"Ultima colazione Thai",wt:"In hotel, prima di partire.",pl:"Bangkok"},
+         {nm:"A Roma: pizza! 🍕",wt:"Il rientro merita.",pl:"Roma"}],
+    orari:[["clock","Volo BKK 12:15 → FCO 19:15 · check-in 3h prima"]]},
+  ],
+
+  transfers:[
+   {id:"t1",date:"2–3 ago",from:"Roma",to:"Giacarta",mode:"plane",status:"part",cost:"€ 153,27 (2 px) tratta DMK→CGK",
+    summary:"Roma → Bangkok (ITA) → Giacarta (AirAsia).",
+    callout:{type:"warn",html:"<b>Cambio aeroporto a Bangkok.</b> Arrivi a BKK Suvarnabhumi (07:25) ma riparti da DMK Don Mueang (11:05): ~45–60 min di trasferimento, scalo stretto."},
+    options:[
+     {name:"Roma FCO → Bangkok BKK",mode:"plane",best:false,dur:"11h · ITA Airways",sched:"02/08 · 15:15 → 07:25 (+1)",cost:"Incluso nei voli A/R",status:"ok",
+      note:"Volo di linea ITA, già nel totale voli.",
+      bag:"Cabina (a testa): trolley 55×35×25 cm max 8 kg + 1 bagaglio personale sotto il sedile (~40×30×15 cm). Stiva: Economy standard 1×23 kg (max 158 cm somma lati). ⚠️ La tariffa Light NON include la stiva: verifica la tua."},
+     {name:"Bangkok DMK → Giacarta CGK",mode:"plane",best:false,dur:"3h20 · AirAsia",sched:"03/08 · 11:05 → 14:40",cost:"€ 153,27 (2 px)",status:"ok",
+      note:"Confermato. Diretto, Indonesia AirAsia. Parti da Don Mueang.",
+      bag:"Cabina (a testa): trolley 56×36×23 cm + 1 personale 40×30×10 cm, max 7 kg TOTALI per i due colli. Stiva: a pagamento, non inclusa nelle tariffe base — controlla la prenotazione."}]},
+
+   {id:"t2",date:"4 ago",from:"Giacarta",to:"Yogyakarta",mode:"train",status:"todo",cost:"~€ 19–22 p.p.",
+    summary:"Treno panoramico attraverso Java centrale, ~6h.",
+    callout:{type:"info",html:"Il sito ufficiale KAI <b>non accetta carte estere</b>: prenota da Traveloka o 12Go."},
+    options:[
+     {name:"Treno Eksekutif (Taksaka / Argo Dwipangga)",mode:"train",best:true,dur:"6h–6h30",sched:"Da Gambir, ~ogni 3h (1ª 06:20)",cost:"~€ 19–22 p.p.",status:"todo",
+      note:"Consigliata: arrivo a Yogya Tugu, a 100 m da Malioboro. Prendi un treno mattutino per arrivare nel pomeriggio.",
+      links:[["Traveloka","https://www.traveloka.com/en-en/train"],["12Go","https://12go.asia"]]},
+     {name:"Treno Ekonomi",mode:"train",best:false,dur:"~7h30",sched:"Da Pasar Senen (meno centrale)",cost:"~€ 13–17 p.p.",status:"todo",
+      note:"Più economico ma sedili meno comodi e stazione più periferica. Stesso paesaggio.",
+      links:[["Traveloka","https://www.traveloka.com/en-en/train"],["12Go","https://12go.asia"]]},
+     {name:"Volo CGK → YIA/JOG",mode:"plane",best:false,dur:"1h15 + transfer",sched:"Voli frequenti in giornata",cost:"~€ 30–55 +transfer",status:"todo",
+      note:"L'aeroporto YIA è a ~45 km/1h30 da Yogya: tempo totale simile al treno e perdi il paesaggio. Solo se trovi tariffe bassissime.",
+      bag:"Dipende dalla compagnia: di norma 7 kg in cabina. Garuda e Citilink includono ~20 kg in stiva; Lion Air e AirAsia hanno la stiva a pagamento. Verifica al momento.",
+      links:[["Skyscanner","https://www.skyscanner.it"]]}]},
+
+   {id:"t4",date:"7 ago",from:"Yogyakarta",to:"Cemoro Lawang",mode:"car",status:"todo",cost:"~€ 35–60 p.p.",
+    summary:"Lungo trasferimento verso il Bromo via Probolinggo.",
+    callout:{type:"warn",html:"<b>Vincolo critico:</b> l'ultimo minivan da Probolinggo a Cemoro Lawang parte ~16:00. Se il treno ritarda servirà un taxi privato caro."},
+    options:[
+     {name:"Transfer privato / shuttle door-to-door",mode:"car",best:true,dur:"~9–10h",sched:"Partenza mattino presto",cost:"~€ 35–60",status:"todo",
+      note:"Consigliata per affidabilità: ti porta fino in hotel senza rischiare di perdere l'ultimo minivan. Spesso combinabile col tour Bromo all'alba.",
+      links:[["GetYourGuide","https://www.getyourguide.it"],["Klook","https://www.klook.com"],["12Go","https://12go.asia"]]},
+     {name:"Treno + minivan (Bison)",mode:"train",best:false,dur:"~7–8h treno + 1h30 minivan",sched:"Sri Tanjung da Lempuyangan ~07:00 → ~14:40",cost:"~€ 6–8 treno + ~€ 3 minivan",status:"todo",
+      note:"⚠️ Con Sri Tanjung arrivi ~14:40: stretto rispetto all'ultimo minivan delle 16:00. Economico ma rischioso.",
+      links:[["Traveloka","https://www.traveloka.com/en-en/train"],["12Go","https://12go.asia"]]},
+     {name:"Treno via Surabaya",mode:"train",best:false,dur:"più lungo, con cambi",sched:"Orari vari",cost:"~€ 10–15 + transfer",status:"todo",
+      note:"Più lungo e con più cambi. Ha senso solo se preferisci passare da Surabaya."}]},
+
+   {id:"t5",date:"8 ago",from:"Cemoro Lawang",to:"Ubud (Bali)",mode:"plane",status:"part",cost:"€ 97,84 (2 px) volo + ~€25 transfer",
+    summary:"Transfer a Surabaya + volo per Bali + transfer a Ubud.",
+    callout:{type:"warn",html:"<b>Volo confermato alle 14:00.</b> Da Ngadisari a Surabaya ~4h: parti entro le 08:00. Resta da prenotare solo il transfer a terra."},
+    options:[
+     {name:"Transfer Cemoro Lawang → aeroporto Surabaya (SUB)",mode:"car",best:false,dur:"~4h",sched:"Partenza entro le 08:00",cost:"~€ 25",status:"todo",
+      note:"Jeep/minivan o auto privata fino all'aeroporto Juanda. Da prenotare.",
+      links:[["GetYourGuide","https://www.getyourguide.it"],["Klook","https://www.klook.com"]]},
+     {name:"Volo Surabaya → Bali (Super Air Jet)",mode:"plane",best:false,dur:"~1h (fuso +1h)",sched:"08/08 · 14:00 → 16:00",cost:"€ 97,84 (2 px)",status:"ok",
+      note:"Confermato. Diretto, Super Air Jet.",
+      bag:"Cabina (a testa): 1 trolley 40×30×20 cm max 7 kg + 1 piccolo personale sotto il sedile. Stiva: 20 kg INCLUSI gratis sulla tariffa Economy."},
+     {name:"Transfer aeroporto DPS → Ubud",mode:"car",best:false,dur:"~1h30",sched:"All'arrivo (16:00)",cost:"~€ 15–20",status:"todo",
+      note:"Grab o auto con autista fino a Ubud. Check-in in serata."}]},
+
+   {id:"t6",date:"11 ago",from:"Bali (Ubud)",to:"Gili Trawangan",mode:"boat",status:"todo",cost:"~€ 25–35 p.p.",
+    summary:"Fast boat verso le isole Gili.",
+    callout:{type:"info",html:"Fast boat al mattino: il mare è più calmo. Pickup in hotel spesso incluso."},
+    options:[
+     {name:"Fast boat da Padangbai",mode:"boat",best:true,dur:"~1h30 in mare",sched:"Partenze ~08:00–10:00",cost:"~€ 25–35",status:"todo",
+      note:"Consigliata da Ubud: Padangbai è a ~1h30 di strada e ha la traversata più breve. Operatori: Wahana, Gili Gili, Blue Water Express.",
+      links:[["GiliFerries","https://www.giliferries.com"],["GiliBookings","https://www.gilibookings.com"],["Ferryhopper","https://www.ferryhopper.com"]]},
+     {name:"Fast boat da Serangan",mode:"boat",best:false,dur:"~2h15 in mare",sched:"Partenze mattino",cost:"~€ 28–40",status:"todo",
+      note:"Barche più grandi e stabili, vicino all'aeroporto. Più tempo in mare.",
+      links:[["GiliBookings","https://www.gilibookings.com"],["Klook","https://www.klook.com"]]},
+     {name:"Fast boat da Amed",mode:"boat",best:false,dur:"~55–60 min in mare",sched:"Partenze mattino",cost:"~€ 25–35",status:"todo",
+      note:"Traversata in mare più corta, ma Amed è lontana via strada (~2h30 da Ubud). Buona se soffri il mal di mare.",
+      links:[["GiliFerries","https://www.giliferries.com"]]}]},
+
+   {id:"t7",date:"14 ago",from:"Gili Trawangan",to:"Bali (Seminyak)",mode:"boat",status:"todo",cost:"~€ 25–35 p.p.",
+    summary:"Fast boat di ritorno verso le coste di Bali.",
+    options:[
+     {name:"Fast boat → Serangan / Sanur",mode:"boat",best:true,dur:"~2h15–2h45",sched:"Partenze ~11:00–13:00",cost:"~€ 25–35",status:"todo",
+      note:"Sbarco a Serangan/Sanur più comodo per Seminyak/Kuta. Mattina libera alle Gili, poi traversata e Tanah Lot al tramonto.",
+      links:[["GiliBookings","https://www.gilibookings.com"],["GiliFerries","https://www.giliferries.com"]]},
+     {name:"Fast boat → Padangbai",mode:"boat",best:false,dur:"~1h30",sched:"Partenze ~11:00",cost:"~€ 25–35",status:"todo",
+      note:"Traversata più breve ma Padangbai è a ~2h di strada da Seminyak.",
+      links:[["GiliFerries","https://www.giliferries.com"]]}]},
+
+   {id:"t8",date:"17 ago",from:"Bali",to:"Bangkok",mode:"plane",status:"ok",cost:"€ 226,65 (2 px)",
+    summary:"Volo diretto Bali → Bangkok (confermato).",
+    options:[
+     {name:"Bali DPS → Bangkok DMK (Thai AirAsia)",mode:"plane",best:false,dur:"4h30 · diretto",sched:"17/08 · 12:10 → 15:40",cost:"€ 226,65 (2 px)",status:"ok",
+      note:"Confermato. ⚠️ Arrivi a Don Mueang (DMK), non a Suvarnabhumi. Hotel Wild Orchid Villa già prenotato.",
+      bag:"Cabina (a testa): trolley 56×36×23 cm + 1 personale 40×30×10 cm, max 7 kg TOTALI per i due colli. Stiva: a pagamento, non inclusa nelle tariffe base — controlla la prenotazione."}]},
+
+   {id:"t9",date:"19 ago",from:"Bangkok",to:"Roma",mode:"plane",status:"ok",cost:"Incluso nei voli A/R",
+    summary:"Volo di rientro ITA verso Roma.",
+    callout:{type:"info",html:"⚠️ Riparti da <b>BKK Suvarnabhumi</b> (il 17 eri arrivato a DMK): tienine conto per il transfer in città."},
+    options:[
+     {name:"Bangkok BKK → Roma FCO (ITA)",mode:"plane",best:false,dur:"11h50 · ITA Airways",sched:"19/08 · 12:15 → 19:15",cost:"Incluso nei voli A/R",status:"ok",
+      note:"Volo di linea ITA, già nel totale voli.",
+      bag:"Cabina (a testa): trolley 55×35×25 cm max 8 kg + 1 bagaglio personale sotto il sedile (~40×30×15 cm). Stiva: Economy standard 1×23 kg (max 158 cm somma lati). ⚠️ La tariffa Light NON include la stiva: verifica la tua."}]},
+  ],
+
+  budget:{total:"~€ 2.960",note:"a persona (stima) · hotel = totale camera per 2",rows:[
+    ["Voli (totale ITA + AirAsia A/R)","€ 1.912,50"],["Volo interno Surabaya→Bali","€ 48,92"],
+    ["Hotel confermati (Giacarta+Yogya+Bromo+Bangkok)","€ 180"],["Treno Giacarta→Yogya","~€ 36"],
+    ["Transfer Yogya→Bromo","~€ 45"],["Speed boat Bali↔Gili","~€ 40"],
+    ["Vitto (18 gg, 15–20 €/gg)","~€ 300"],["Attività, ingressi & locali","~€ 190"],
+    ["Assicurazione + parcheggio","~€ 122"]]},
+
+  info:[
+    {ic:"info",t:"Visto Indonesia",d:"Cittadini italiani: visto on arrival (VoA), valido 30 giorni, ~30 € (IDR 500K). Puoi richiederlo online prima di partire (e-VOA) per saltare la coda al banco. Passaporto valido almeno 6 mesi.",link:{label:"Richiedi l'e-VOA online (sito ufficiale)",url:"https://molina.imigrasi.go.id"}},
+    {ic:"info",t:"App utili",d:"Grab (taxi/moto), Google Maps offline, XE Currency, Traveloka/12Go per treni e voli interni."},
+    {ic:"info",t:"Valuta",d:"Rupiah indonesiana (IDR). 1 € ≈ 17.000 IDR. Preleva agli ATM o cambia in loco. Porta contanti per warung e minivan."},
+    {ic:"info",t:"Cibo da provare",d:"Nasi Goreng, Sate, Gudeg (Yogya), Babi Guling (Bali), Gado-Gado, Mie Goreng, birra Bintang."},
+    {ic:"warn",t:"Abbigliamento & templi",d:"Sarong obbligatorio nei templi (spesso fornito). Alle Gili rispetta la cultura musulmana. Strati caldi per l'alba al Bromo."},
+    {ic:"warn",t:"Salute",d:"Bevi solo acqua in bottiglia. Porta antidiarroici e antistaminici. Attiva roaming o SIM locale."},
+    {ic:"info",t:"17 agosto — Festa dell'Indipendenza",d:"Parate, danze e bandiere in tutta l'Indonesia: bellissimo da vivere a Bali al mattino prima di partire."},
+    {ic:"info",t:"Bagagli a mano per compagnia",d:"Tre vettori, tre regole diverse:",list:[
+      ["ITA Airways (Roma⇄Bangkok)","trolley 55×35×25 cm max 8 kg + 1 bagaglio personale sotto il sedile. Stiva 23 kg inclusa, ma NON nella tariffa Light."],
+      ["AirAsia (Bangkok→Giacarta · Bali→Bangkok)","trolley 56×36×23 cm + 1 personale 40×30×10 cm, max 7 kg TOTALI per i due colli. Stiva a pagamento."],
+      ["Super Air Jet (Surabaya→Bali)","trolley 40×30×20 cm max 7 kg + 1 piccolo personale. Stiva 20 kg inclusi gratis."]]},
+    {ic:"info",t:"Tramonti imperdibili",d:"Uluwatu, Tanah Lot, spiaggia ovest di Gili Trawangan, Ratu Boko (Yogya), bordo cratere del Bromo."},
+  ]
+};
+
+/* ============ STATO & RENDER ============ */
+/* notti per tappa: raggruppa giorni consecutivi con stesso alloggio */
+const STAYS=(()=>{const D=TRIP.days,arr=[];let i=0;
+  while(i<D.length){
+    if(D[i].sleep.booked==='info'){arr[i]={skip:true};i++;continue;}
+    let j=i; while(j+1<D.length && D[j+1].sleep.name===D[i].sleep.name && D[j+1].sleep.booked!=='info') j++;
+    const total=j-i+1; for(let k=i;k<=j;k++) arr[k]={total,idx:k-i+1}; i=j+1;
+  } return arr;})();
+let state={tab:"days",day:null,transfer:null};
+const main=document.getElementById('main');
+const bar=document.getElementById('bar');
+const barTitle=document.getElementById('barTitle');
+const barKicker=document.getElementById('barKicker');
+const tabsEl=document.getElementById('tabs');
+
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const statusChip=s=>({ok:['ok','✓ Prenotato'],part:['todo','◐ In parte'],todo:['todo','● Da prenotare'],info:['','']}[s]||['','']);
+
+function tagsHtml(tags){if(!tags)return'';return tags.map(([k,v])=>`<span class="tag ${k}">${k==='warn'?'⚠ ':''}${esc(v)}</span>`).join('');}
+
+function render(){
+  // bar + tabs visibility
+  const detail = state.day!==null || state.transfer!==null;
+  bar.classList.toggle('detail',detail);
+  tabsEl.style.display = detail ? 'none':'flex';
+  [...tabsEl.children].forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===state.tab));
+  if(detail){
+    if(state.day!==null){const d=TRIP.days[state.day];barKicker.textContent='Giorno '+d.n+' · '+d.date;barTitle.textContent=d.city;main.innerHTML=dayView(d);}
+    else {const t=TRIP.transfers.find(x=>x.id===state.transfer);barKicker.textContent=t.date+' · spostamento';barTitle.textContent=t.from+' → '+t.to;main.innerHTML=transferView(t);}
+  }else{
+    barKicker.textContent='2 → 19 agosto 2026';barTitle.textContent='Indonesia · Java · Bali';
+    main.innerHTML = state.tab==='days'?daysList():state.tab==='moves'?movesList():infoView();
+  }
+  bindAccordions();
+  window.scrollTo({top:0,behavior:'instant'in window?'instant':'auto'});
+}
+
+/* ----- lista giorni (spina) ----- */
+function daysList(){
+  const hero=`<section class="hero">
+    <div class="bar-kicker" style="color:var(--gold)">18 giorni · un anello</div>
+    <h1>Indonesia,<br>Java &amp; <em>Bali</em></h1>
+    <div class="route"><b>Roma</b> → Giacarta → <b>Yogyakarta</b> → Bromo → <b>Ubud</b> → Gili → <b>Bali sud</b> → Bangkok → <b>Roma</b></div>
+    <div class="meta">
+      <div><span class="n">18</span><span class="l">giorni</span></div>
+      <div><span class="n">8</span><span class="l">tappe</span></div>
+      <div><span class="n">9</span><span class="l">spostamenti</span></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--ink)"></i>volo</span>
+      <span><i style="background:var(--sea)"></i>barca</span>
+      <span><i style="background:var(--gold)"></i>treno / strada</span>
+    </div>
+  </section>`;
+  const rows=TRIP.days.map((d,i)=>{
+    const travel=d.move.type==='travel';
+    const segColor = travel?modeColor(d.move.mode):'var(--line)';
+    const seg = travel?`<span class="leg-seg" style="background:${segColor}"></span>`:'';
+    const nodeStyle = travel?`style="border-color:${segColor}"`:'';
+    const sc=d.sleep.booked;
+    const sleepChip = sc==='ok'?`<span class="chip ok">${I.bed}<span>${esc(shortHotel(d.sleep.name))}</span></span>`
+      : sc==='todo'?`<span class="chip todo">${I.bed}da prenotare</span>`
+      : `<span class="chip">${I.bed}${esc(shortHotel(d.sleep.name))}</span>`;
+    const moveChip = travel?`<span class="chip move">${modeIcon(d.move.mode)}<span>${esc(d.area)}</span></span>`:'';
+    const st=STAYS[i];
+    const nb = st && !st.skip ? `<span class="nbadge">Notte ${st.idx}/${st.total}</span>`
+      : `<span class="nbadge alt">${d.n===1?'In volo':'Rientro'}</span>`;
+    return `<div class="day">
+      <div class="rail">${seg}<div class="node ${travel?'travel':''}" ${nodeStyle}>${d.n}</div></div>
+      <button class="card" data-day="${i}">
+        <div class="top"><span class="date">${esc(d.date)}</span>${nb}</div>
+        <div class="city">${esc(d.city)}</div>
+        <div class="sub">${esc(d.vibe)}</div>
+        <div class="chips">${moveChip}${sleepChip}<span class="chip">${I.eye}${d.visit.length} da vedere</span></div>
+      </button>
+    </div>`;
+  }).join('');
+  return hero+`<section class="screen" style="padding-top:0"><div class="spine">${rows}</div></section>`;
+}
+function shortHotel(n){
+  const map={'Jambuluwuk Heritage Menteng Suites':'Jambuluwuk Menteng','Hotel Citradream Tugu Yogyakarta':'Citradream Tugu',
+    'Sky View Bromo Guest House':'Sky View Bromo','Wild Orchid Villa Bangkok':'Wild Orchid Villa',
+    'Si dorme in aereo':'In aereo','A casa 🏠':'A casa'};
+  return map[n]||n.split(' ').slice(0,2).join(' ');
+}
+
+/* ----- dettaglio giorno ----- */
+function dayView(d){
+  const i=TRIP.days.indexOf(d); const st=STAYS[i];
+  const sc=d.sleep.booked;
+  const sleepBadge = sc==='ok'?`<span class="chip ok">✓ Prenotato</span>`:sc==='todo'?`<span class="chip todo">Da prenotare</span>`:'';
+  const stayMeter = st && !st.skip ? `<div class="staymeter">🛏 ${st.total} ${st.total===1?'notte':'notti'} in questa tappa · notte ${st.idx} di ${st.total}</div>` : '';
+  const sg=d.sleep.suggest;
+  const suggestBlock = sg?`<div class="suggest">
+      <div class="suggest-h">Alloggio da scegliere — esempi filtrati per: cancellazione gratis · colazione · bagno privato</div>
+      ${sg.map(s=>`<div class="sugg">
+        <div class="sugg-top"><span class="sugg-nm">${esc(s.nm)}</span><span class="sugg-tier">${esc(s.tier)}</span></div>
+        <div class="sugg-desc">${esc(s.desc)}</div>
+        <div class="sugg-bot"><span class="sugg-price">${esc(s.price)}</span><a class="sugg-link" href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(s.nm)}" target="_blank" rel="noopener">Booking ${I.ext}</a></div>
+      </div>`).join('')}
+    </div>`:'';
+  const moveBlock = d.move.type==='travel'
+    ? `<div class="panel"><button class="card" style="margin:0;border:none;box-shadow:none;border-radius:0" data-transfer="${d.move.tid}">
+         <div class="rt">${modeIcon(d.move.mode)} ${esc(d.move.summary)}</div>
+         <div class="meta-line">Tocca per varianti, link e dettagli →</div></button></div>`
+    : `<div class="panel"><div class="row"><div class="rt">${I.pin} ${esc(d.move.summary)}</div><div class="rd">Nessun trasferimento tra città: giornata in loco.</div></div></div>`;
+  const callout = d.callout?`<div class="callout ${d.callout.type}" style="margin-top:12px">${d.callout.type==='warn'?I.warn:I.info}<div>${d.callout.html}</div></div>`:'';
+  const visit = d.visit.map(v=>{
+    const bk=bookFor(v.nm);
+    const bkHtml = bk?`<div class="booklabel">Prenota / confronta</div><div class="booklinks">${bk.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)} ${I.ext}</a>`).join('')}</div>`:'';
+    return `
+    <div class="acc">
+      <button class="acc-btn" aria-expanded="false">
+        <span class="dot"></span>
+        <span class="tw"><span class="nm">${esc(v.nm)}</span><span class="pv">${esc(v.pv||'')}</span></span>
+        <span class="car">${I.chev}</span>
+      </button>
+      <div class="acc-body"><div class="acc-inner">${tagsHtml(v.tags)}${v.body?`<p>${esc(v.body)}</p>`:''}${bkHtml}</div></div>
+    </div>`;}).join('');
+  const eat = d.eat.map(e=>`<div class="eat"><span class="pin">${I.fork}</span><div class="ed">
+      <div class="nm">${esc(e.nm)}</div><div class="wt">${esc(e.wt)}</div>${e.pl?`<div class="pl">📍 ${esc(e.pl)}</div>`:''}</div></div>`).join('');
+  const orari = d.orari?`<div class="panel">${d.orari.map(([k,v])=>`<div class="row"><div class="rt" style="font-size:14px;font-weight:600">${k==='warn'?'⚠️ ':k==='info'?'ℹ️ ':'🕐 '}${esc(v)}</div></div>`).join('')}</div>`:'';
+  return `<section class="screen">
+    <div class="detailhead">
+      <div class="date">${esc(d.area)}</div>
+      <h2>${esc(d.city)}</h2>
+      <div class="where">${esc(d.vibe)}</div>
+    </div>
+    ${callout}
+    <div class="sec"><div class="sec-h"><span class="ic">${I.move}</span><h3>Come mi muovo</h3></div>${moveBlock}</div>
+    <div class="sec"><div class="sec-h"><span class="ic">${I.bed}</span><h3>Dove dormo</h3></div>
+      <div class="panel"><div class="sleepbox"><div><div class="nm">${esc(d.sleep.name)}</div><div class="lo">${esc(d.sleep.loc)}</div>${stayMeter}</div>${sleepBadge}</div>${suggestBlock}</div></div>
+    <div class="sec"><div class="sec-h"><span class="ic">${I.eye}</span><h3>Cosa visito</h3></div><div class="panel">${visit}</div></div>
+    <div class="sec"><div class="sec-h"><span class="ic">${I.fork}</span><h3>Cosa &amp; dove mangio</h3></div><div class="panel">${eat}</div></div>
+    ${orari?`<div class="sec"><div class="sec-h"><span class="ic">${I.clock}</span><h3>Orari chiave</h3></div>${orari}</div>`:''}
+  </section>`;
+}
+
+/* ----- lista spostamenti ----- */
+function movesList(){
+  const intro=`<section class="hero" style="padding-bottom:0"><div class="bar-kicker" style="color:var(--gold)">Solo gli spostamenti</div>
+    <h1 style="font-size:clamp(26px,7vw,38px)">9 tratte,<br>un <em>anello</em></h1>
+    <div class="route" style="margin-top:6px">Tocca una tratta per varianti, costi, link di prenotazione e info importanti.</div></section>`;
+  const cards=TRIP.transfers.map(t=>{
+    const [cls,txt]=statusChip(t.status);
+    return `<button class="tcard" data-transfer="${t.id}">
+      <div class="tdate">${esc(t.date)}</div>
+      <div class="troute"><span class="pt">${esc(t.from)}</span><span class="mid">${modeIcon(t.mode)}</span><span class="line"></span><span class="pt">${esc(t.to)}</span></div>
+      <div class="tmeta"><span class="chip ${cls}">${txt}</span><span class="cost">${esc(t.cost)}</span></div>
+    </button>`;
+  }).join('');
+  return intro+`<section class="screen" style="padding-top:14px">${cards}</section>`;
+}
+
+/* ----- dettaglio spostamento ----- */
+function transferView(t){
+  const callout=t.callout?`<div class="callout ${t.callout.type}" style="margin-top:4px">${t.callout.type==='warn'?I.warn:I.info}<div>${t.callout.html}</div></div>`:'';
+  const opts=t.options.map(o=>{
+    const [cls,txt]=statusChip(o.status);
+    const links=o.links?`<div class="booklinks">${o.links.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(n)} ${I.ext}</a>`).join('')}</div>`:'';
+    return `<div class="opt ${o.best?'best':''}">
+      <div class="opt-h"><div class="ol">${o.best?'<span class="star">consigliata</span>':''}<span class="name">${modeIcon(o.mode)} ${esc(o.name)}</span></div>
+        <div class="dur">${esc(o.dur)}</div></div>
+      <div class="opt-b">
+        <div class="kv"><span class="k">Orari</span><span class="v">${esc(o.sched)}</span></div>
+        <div class="kv"><span class="k">Costo</span><span class="v">${esc(o.cost)} &nbsp;<span class="chip ${cls}" style="font-size:10.5px;padding:2px 7px">${txt}</span></span></div>
+        <div class="kv"><span class="k">Note</span><span class="v">${esc(o.note)}</span></div>
+        ${o.bag?`<div class="kv"><span class="k">Bagaglio</span><span class="v">${esc(o.bag)}</span></div>`:''}
+        ${links}
+      </div></div>`;
+  }).join('');
+  return `<section class="screen">
+    <div class="detailhead"><div class="date">${esc(t.date)}</div>
+      <h2 style="font-size:clamp(24px,6.5vw,34px)">${esc(t.from)} → ${esc(t.to)}</h2>
+      <div class="where">${esc(t.summary)}</div></div>
+    ${callout}
+    <div class="sec"><div class="sec-h"><span class="ic">${I.move}</span><h3>Varianti</h3></div>${opts}</div>
+  </section>`;
+}
+
+/* ----- info ----- */
+function infoView(){
+  const b=TRIP.budget;
+  const budget=`<div class="budget"><div class="bt">Budget stimato</div>
+    <div class="tot">${esc(b.total)}</div><div class="pp">${esc(b.note)}</div>
+    <div class="rows">${b.rows.map(([k,v])=>`<div class="br"><span>${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}</div></div>`;
+  const cards=TRIP.info.map(x=>{
+    const body = `${x.d?`<div class="rd">${esc(x.d)}</div>`:''}${x.list?`<ul class="infolist">${x.list.map(it=>Array.isArray(it)?`<li><b>${esc(it[0])}</b> — ${esc(it[1])}</li>`:`<li>${esc(it)}</li>`).join('')}</ul>`:''}`;
+    const link = x.link?`<a class="infolink" href="${x.link.url}" target="_blank" rel="noopener">${esc(x.link.label)} ${I.ext}</a>`:'';
+    return `<div class="panel"><div class="row"><div class="rt">${x.ic==='warn'?'⚠️':'ℹ️'} ${esc(x.t)}</div>${body}${link}</div></div>`;
+  }).join('');
+  return `<section class="screen">
+    <div class="detailhead" style="padding-top:8px"><div class="date">Da sapere</div><h2 style="font-size:clamp(24px,6.5vw,34px)">Info utili</h2></div>
+    <div class="sec">${budget}</div>
+    <div class="sec"><div class="sec-h"><span class="ic">${I.info}</span><h3>Pratiche & consigli</h3></div><div class="infogrid">${cards}</div></div>
+  </section>`;
+}
+
+/* ----- accordion bind ----- */
+function bindAccordions(){
+  main.querySelectorAll('.acc-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const acc=btn.closest('.acc');const body=acc.querySelector('.acc-body');
+      const open=acc.getAttribute('aria-expanded')==='true';
+      acc.setAttribute('aria-expanded',!open);btn.setAttribute('aria-expanded',!open);
+      body.style.maxHeight=open?'0':body.scrollHeight+'px';
+    });
+  });
+  main.querySelectorAll('[data-day]').forEach(el=>el.addEventListener('click',()=>{state.day=+el.dataset.day;state.transfer=null;render();}));
+  main.querySelectorAll('[data-transfer]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();state.transfer=el.dataset.transfer;state.day=null;render();}));
+}
+
+/* ----- nav ----- */
+tabsEl.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;state.day=null;state.transfer=null;render();}));
+document.getElementById('back').addEventListener('click',()=>{
+  if(state.day!==null && TRIP.days[state.day].move.tid && false){}
+  state.day=null;state.transfer=null;render();
+});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&(state.day!==null||state.transfer!==null)){state.day=null;state.transfer=null;render();}});
+
+render();
+</script>
+</body>
+</html>
